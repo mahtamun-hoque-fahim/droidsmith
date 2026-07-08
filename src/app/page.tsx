@@ -1,6 +1,8 @@
-import Link from 'next/link'
+import Link  from 'next/link'
+import Image from 'next/image'
 import {
   Check,
+  CheckCircle2,
   Download,
   Layers,
   Sparkles,
@@ -118,6 +120,111 @@ const jsonLd = {
   ],
 }
 
+// ── Step illustration components ─────────────────────────────────────────────
+
+function StepArt01() {
+  const tiles = [
+    true, false, false,
+    false, true, false,
+    false, false, true,
+  ]
+  return (
+    <div className="aspect-[4/3] w-full rounded-xl bg-surface flex items-center justify-center p-6" aria-hidden>
+      <div className="grid grid-cols-3 gap-3 w-full">
+        {tiles.map((selected, i) => (
+          <div
+            key={i}
+            className={`rounded-xl h-10 ${
+              selected
+                ? 'bg-accent/15 border border-accent/50 shadow-[0_0_14px_0_rgba(0,230,118,0.2)]'
+                : 'bg-bg border border-border'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function StepArt02() {
+  const lines = [
+    { w: '72%', indent: 0,   o: 1    },
+    { w: '52%', indent: 8,   o: 0.88 },
+    { w: '64%', indent: 16,  o: 0.75 },
+    { w: '42%', indent: 16,  o: 0.62 },
+    { w: '58%', indent: 8,   o: 0.48 },
+    { w: '68%', indent: 0,   o: 0.35 },
+    { w: '46%', indent: 8,   o: 0.22 },
+    { w: '55%', indent: 16,  o: 0.12 },
+    { w: '38%', indent: 8,   o: 0.06 },
+  ]
+  return (
+    <div className="aspect-[4/3] w-full rounded-xl bg-surface overflow-hidden" aria-hidden>
+      <div className="flex flex-col gap-2.5 p-5 pt-5">
+        <div className="flex justify-center mb-1">
+          <div className="w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_14px_5px_rgba(0,230,118,0.45)]" />
+        </div>
+        {lines.map((l, i) => (
+          <div key={i} style={{ paddingLeft: `${l.indent}%` }}>
+            <div
+              className="h-1.5 rounded-full"
+              style={{ width: l.w, backgroundColor: `rgba(0,230,118,${l.o})` }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function StepArt03() {
+  const sidebar = ['65%', '50%', '70%', '45%', '60%', '40%', '55%']
+  const code    = [
+    { w: '75%', i: 0  },
+    { w: '55%', i: 8  },
+    { w: '65%', i: 16 },
+    { w: '42%', i: 16 },
+    { w: '50%', i: 8  },
+    { w: '35%', i: 0  },
+  ]
+  return (
+    <div className="aspect-[4/3] w-full rounded-xl bg-surface overflow-hidden border border-border" aria-hidden>
+      {/* title bar */}
+      <div className="h-6 bg-bg border-b border-border flex items-center px-3 gap-1.5 shrink-0">
+        {['bg-border', 'bg-border', 'bg-border'].map((c, i) => (
+          <div key={i} className={`w-2 h-2 rounded-full ${c}`} />
+        ))}
+      </div>
+      {/* body */}
+      <div className="flex h-full">
+        {/* sidebar */}
+        <div className="w-1/4 border-r border-border p-2 flex flex-col gap-1.5 pt-3">
+          {sidebar.map((w, i) => (
+            <div key={i} className="h-1 rounded-full bg-border/70" style={{ width: w }} />
+          ))}
+        </div>
+        {/* editor */}
+        <div className="flex-1 p-3 flex flex-col justify-between pb-4">
+          <div className="flex flex-col gap-2 mt-1">
+            {code.map((l, i) => (
+              <div key={i} style={{ paddingLeft: `${l.i}%` }}>
+                <div className="h-1.5 rounded-full bg-text-muted/30" style={{ width: l.w }} />
+              </div>
+            ))}
+          </div>
+          {/* build success */}
+          <div className="flex items-center gap-2">
+            <div className="flex-1 h-2 rounded-full bg-accent shadow-[0_0_12px_2px_rgba(0,230,118,0.35)]" />
+            <CheckCircle2 size={13} className="text-accent shrink-0" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 export default function HomePage() {
   return (
     <>
@@ -176,12 +283,18 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* IMAGE-BRIEF: hero-illustration | 1:1 | abstract 3D illustration — glowing Android device silhouette with Kotlin code lines radiating inward, dark bg-surface card, accent volumetric glow emanating from center, floating depth layers, transparent outer edges bleeding into page bg, no baked-in text */}
           <div
-            data-image-slot="hero-illustration"
             aria-hidden
-            className="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 w-64 h-64 rounded-2xl border border-dashed border-white/10 bg-surface/20 pointer-events-none"
-          />
+            className="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 w-64 h-64 pointer-events-none"
+          >
+            <Image
+              src="/hero-illustration.png"
+              alt=""
+              fill
+              className="object-cover rounded-2xl opacity-90"
+              priority
+            />
+          </div>
         </section>
 
         {/* ── Demo preview ─────────────────────────────── */}
@@ -273,11 +386,9 @@ export default function HomePage() {
               const Icon = step.icon
               return (
                 <div key={step.title} className="flex flex-col gap-4">
-                  <div
-                    data-image-slot={`step-0${i + 1}-art`}
-                    aria-hidden
-                    className="aspect-[4/3] w-full rounded-xl border border-dashed border-white/10 bg-surface/40"
-                  />
+                  {i === 0 && <StepArt01 />}
+                  {i === 1 && <StepArt02 />}
+                  {i === 2 && <StepArt03 />}
                   <div className="flex items-center gap-3">
                     <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-accent-faint border border-accent/20 shrink-0">
                       <Icon size={16} className="text-accent" aria-hidden />
@@ -382,12 +493,14 @@ export default function HomePage() {
         <section className="max-w-5xl mx-auto px-6 pb-24">
           <div className="bg-surface border border-border rounded-2xl p-10 text-center relative overflow-hidden">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" aria-hidden />
-            {/* IMAGE-BRIEF: cta-bg | 16:9 | abstract background illustration — faint grid of interconnected Kotlin file icons at ~10% opacity, accent-tinted, fills the card background behind CTA text without competing with it, dark bg-surface base */}
-            <div
-              data-image-slot="cta-bg"
-              aria-hidden
-              className="absolute inset-0 w-full h-full rounded-2xl border border-dashed border-white/5 bg-surface/30 pointer-events-none"
-            />
+            <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none" aria-hidden>
+              <Image
+                src="/cta-bg.png"
+                alt=""
+                fill
+                className="object-cover opacity-[0.07]"
+              />
+            </div>
             <h2 className="font-syne text-3xl font-bold text-text mb-3">
               Start generating for free
             </h2>
