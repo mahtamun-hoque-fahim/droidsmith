@@ -141,7 +141,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
       {recent.length === 0 ? (
         <div className="bg-surface border border-border rounded-lg p-10 text-center">
-          <div className="relative w-20 h-20 mx-auto mb-4" aria-hidden>
+          <div className="relative w-20 h-20 mx-auto mb-4 animate-fade-up" aria-hidden>
             <Image
               src="/empty-01.png"
               alt=""

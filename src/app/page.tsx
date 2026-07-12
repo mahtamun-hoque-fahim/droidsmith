@@ -167,8 +167,13 @@ function StepArt02() {
         {lines.map((l, i) => (
           <div key={i} style={{ paddingLeft: `${l.indent}%` }}>
             <div
-              className="h-1.5 rounded-full"
-              style={{ width: l.w, backgroundColor: `rgba(0,230,118,${l.o})` }}
+              className="h-1.5 rounded-full animate-fade-in"
+              style={{
+                width: l.w,
+                backgroundColor: `rgba(0,230,118,${l.o})`,
+                animationDelay: `${i * 55}ms`,
+                animationFillMode: 'both',
+              }}
             />
           </div>
         ))}
@@ -285,7 +290,7 @@ export default function HomePage() {
 
           <div
             aria-hidden
-            className="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 w-64 h-64 pointer-events-none"
+            className="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 w-64 h-64 pointer-events-none animate-fade-up"
           >
             <Image
               src="/hero-illustration.png"
@@ -385,7 +390,11 @@ export default function HomePage() {
             {STEPS.map((step, i) => {
               const Icon = step.icon
               return (
-                <div key={step.title} className="flex flex-col gap-4">
+                <div
+                  key={step.title}
+                  className="flex flex-col gap-4 animate-fade-up"
+                  style={{ animationDelay: `${i * 120}ms`, animationFillMode: 'both' }}
+                >
                   {i === 0 && <StepArt01 />}
                   {i === 1 && <StepArt02 />}
                   {i === 2 && <StepArt03 />}
