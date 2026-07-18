@@ -18,8 +18,18 @@ function genCountKey(userId: string): string {
 }
 
 export async function getGenerationCount(userId: string): Promise<number> {
-  const count = await getRedis().get<number>(genCountKey(userId))
-  return count ?? 0
+  // Fail-closed: if Redis is unreachable, throw rather than returning 0.
+  // A silent 0 return on failure would grant unlimited free generations.
+  // The caller (generateProject Server Action) catches this explicitly and
+  // returns "service temporarily unavailable" — never defaults to allow.
+  try {
+    const count = await getRedis().get<number>(genCountKey(userId))
+    return count ?? 0
+  } catch {
+    throw new Error(
+      'Generation limit check temporarily unavailable. Please try again in a moment.',
+    )
+  }
 }
 
 export async function incrementGenerationCount(userId: string): Promise<number> {

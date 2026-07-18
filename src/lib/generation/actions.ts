@@ -84,14 +84,36 @@ export async function generateProject(
     // 4 ── Generation limit (free users only) ───────────────
     if (!pro) {
       const limit = parseInt(process.env.FREE_TIER_GENERATION_LIMIT ?? '5', 10)
-      const count = await getGenerationCount(userId)
+      // Explicit catch: getGenerationCount is fail-closed (throws on Redis
+      // failure). Surface it as "unavailable" — never default to allow.
+      let count: number
+      try {
+        count = await getGenerationCount(userId)
+      } catch {
+        return {
+          success:      false,
+          limitReached: false,
+          error:        'Service temporarily unavailable. Please try again in a moment.',
+        }
+      }
       if (count >= limit) {
         return { success: false, limitReached: true }
       }
     }
 
     // 4b ── Hourly burst guard (all users) ──────────────────
-    const { success: withinHourly } = await genRl.limit(userId)
+    let withinHourly: boolean
+    try {
+      const rl = await genRl.limit(userId)
+      withinHourly = rl.success
+    } catch {
+      // Rate limiter unavailable — fail closed, same as monthly limit
+      return {
+        success:      false,
+        limitReached: false,
+        error:        'Service temporarily unavailable. Please try again in a moment.',
+      }
+    }
     if (!withinHourly) {
       return {
         success:      false,

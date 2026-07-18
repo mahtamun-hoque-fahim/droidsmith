@@ -68,8 +68,8 @@ function parseFiles(raw: string): GeneratedFile[] {
         typeof (item as Record<string, unknown>).content === 'string' &&
         (item as GeneratedFile).path.length > 0,
     )
-    // Normalise path separators (Windows backslash defence)
-    .map(f => ({ ...f, path: f.path.replace(/\\/g, '/') }))
+    // Sanitize every path — reject traversal, absolute paths, and empty results
+    .map(f => ({ ...f, path: sanitizePath(f.path) }))
 
   if (files.length === 0) {
     throw new Error(
@@ -80,6 +80,61 @@ function parseFiles(raw: string): GeneratedFile[] {
 
   return files
 }
+
+// ── Path sanitization ──────────────────────────────────────
+// Prevents Zip Slip: rejects paths containing traversal sequences (..),
+// absolute paths (/), and paths that resolve to empty after normalization.
+// Runs on every file path returned by Gemini before it touches JSZip.
+
+function sanitizePath(rawPath: string): string {
+  // Normalize all separators to forward slash
+  const normalized = rawPath.replace(/\\/g, '/').trim()
+
+  if (!normalized) {
+    throw new Error(`Rejected empty file path from generated output.`)
+  }
+
+  if (normalized.startsWith('/')) {
+    throw new Error(
+      `Rejected absolute file path "${normalized}" in generated output. ` +
+      `This may indicate a prompt injection attempt.`,
+    )
+  }
+
+  // Walk segments — resolve . and detect ..
+  const segments: string[] = []
+  for (const seg of normalized.split('/')) {
+    if (seg === '' || seg === '.') continue
+    if (seg === '..') {
+      // Any .. that would escape the root is a traversal attempt
+      if (segments.length === 0) {
+        throw new Error(
+          `Rejected path traversal sequence in generated path "${normalized}". ` +
+          `This may indicate a prompt injection attempt.`,
+        )
+      }
+      segments.pop()
+    } else {
+      segments.push(seg)
+    }
+  }
+
+  if (segments.length === 0) {
+    throw new Error(
+      `File path "${rawPath}" resolved to empty after normalization.`,
+    )
+  }
+
+  // Hard limit — no single path should ever be this long in a real project
+  const clean = segments.join('/')
+  if (clean.length > 512) {
+    throw new Error(`Rejected oversized file path (${clean.length} chars).`)
+  }
+
+  return clean
+}
+
+// ── Fence stripping ────────────────────────────────────────
 
 function stripFences(text: string): string {
   return text
