@@ -1,13 +1,13 @@
 {
   "name": "blacksmith",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2024-09-23",
+  "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
   "vars": {
-    "NEXT_PUBLIC_APP_URL": "https://blacksmith.dev"
+    "NEXT_PUBLIC_APP_URL": "https://blacksmith.mahtamun.com"
   }
 }
