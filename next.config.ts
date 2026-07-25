@@ -1,10 +1,19 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  reactCompiler: true,
+  // Prevent Turbopack from statically bundling better-auth's kysely adapter
+  // (a transitive dep that imports kysely internals not available at build time).
+  // These are server-only packages resolved at runtime from node_modules.
+  serverExternalPackages: [
+    'better-auth',
+    '@better-auth/kysely-adapter',
+    'kysely',
+  ],
+
   images: {
     remotePatterns: [],
   },
+
   async headers() {
     return [
       {
